@@ -92,7 +92,7 @@ for(let b=0;b<buildingCount;b++){
  const baseX=(b%2)*30,baseZ=Math.floor(b/2)*28;
  const wingW=9.2,wingD=10.2,gap=0;
  let heights=[];
- for(let z=0;z<zones;z++){let k=b+'-'+z,lv=Math.max(0,Math.min(20,(p.levelsByZone||{})[k]??1));heights.push((lv+1)*2.8)}
+ for(let z=0;z<zones;z++){let k=b+'-'+z,raw=(p.levelsByZone||{})[k]??p['level'+k]??1,lv=Math.max(0,Math.min(20,Number(raw)||0));heights.push((lv+1)*2.8)}
  const totalW=zones*wingW;
  // Socle commun : les tranches appartiennent à un seul bâtiment continu.
  box(root,totalW+.35,2.9,wingD+1.4,white,baseX+totalW/2,1.45,baseZ+wingD/2);
@@ -105,7 +105,7 @@ for(let b=0;b<buildingCount;b++){
   let x=baseX+z*wingW, h=heights[z], depth=wingD-(z%2===1?1.0:0), zoff=baseZ+(z%2===1?.5:0);
   let volume=new T.Group();root.add(volume);exteriorGroups.push(volume);
   box(volume,wingW,h,depth,facade,x+wingW/2,2.9+h/2,zoff+depth/2);
-  let floors=Math.max(1,Math.round(h/2.8));
+  let floors=Math.max(1,Math.round(h/2.8)); // RDC + niveaux supérieurs définis dans le formulaire.
   let inside=new T.Group();root.add(inside);interiorGroups.push(inside);
   const innerWall=material(0xd8d2c8,.9),innerFloor=material(0xb9c0c4,.85),innerAccent=material(0xc8102e,.7);
   // Plateaux et cloisons schématiques : ils rendent les logements lisibles sans prétendre représenter le plan d'exécution.
