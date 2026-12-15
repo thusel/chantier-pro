@@ -105,6 +105,7 @@ for(let b=0;b<buildingCount;b++){
   let x=baseX+z*wingW, h=heights[z], depth=wingD-(z%2===1?1.0:0), zoff=baseZ+(z%2===1?.5:0);
   let volume=new T.Group();root.add(volume);exteriorGroups.push(volume);
   box(volume,wingW,h,depth,facade,x+wingW/2,2.9+h/2,zoff+depth/2);
+  let floors=Math.max(1,Math.round(h/2.8));
   let inside=new T.Group();root.add(inside);interiorGroups.push(inside);
   const innerWall=material(0xd8d2c8,.9),innerFloor=material(0xb9c0c4,.85),innerAccent=material(0xc8102e,.7);
   // Plateaux et cloisons schématiques : ils rendent les logements lisibles sans prétendre représenter le plan d'exécution.
@@ -116,7 +117,6 @@ for(let b=0;b<buildingCount;b++){
    box(inside,.16,2.25,.16,innerAccent,x+wingW/2,floorY+1.2,zoff+depth/2);
   }
   // Bandeaux horizontaux et dalles visibles à chaque niveau.
-  let floors=Math.max(1,Math.round(h/2.8));
   for(let f=0;f<=floors;f++){let y=2.9+f*2.8;box(volume,wingW+.12,.12,depth+.12,slab,x+wingW/2,y,zoff+depth/2)}
   // Trame de fenêtres répétitives, vitrage sombre et montants fins.
   for(let f=0;f<floors;f++){
@@ -148,7 +148,7 @@ for(let b=0;b<buildingCount;b++){
  box(root,totalW+.25,.18,wingD+.25,slab,baseX+totalW/2,3.0,baseZ+wingD/2);
 }
 window.chantierSetInteriorMode=function(enabled){
- exteriorGroups.forEach(group=>group.traverse(obj=>{if(!obj.isMesh)return;if(!obj.userData.originalMaterial){obj.userData.originalMaterial=obj.material;obj.material=obj.material.clone()}obj.material.transparent=enabled;obj.material.opacity=enabled?.10:1;obj.material.depthWrite=!enabled;obj.material.needsUpdate=true}));
+ exteriorGroups.forEach(group=>group.traverse(obj=>{if(!obj.isMesh)return;if(!obj.userData.originalMaterial){obj.userData.originalMaterial=obj.material;obj.material=obj.material.clone()}obj.material.transparent=enabled;obj.material.opacity=enabled ? .10 : 1;obj.material.depthWrite=!enabled;obj.material.needsUpdate=true}));
  interiorGroups.forEach(group=>group.visible=enabled);
  const btn=$('#toggleInterior');if(btn){btn.textContent=enabled?'Voir l’extérieur':'Voir l’intérieur';btn.classList.toggle('btn',enabled);btn.classList.toggle('secondary',!enabled)}
  renderer.render(scene,camera)
