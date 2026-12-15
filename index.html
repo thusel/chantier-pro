@@ -1,87 +1,46 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#c8102e">
-<title>Chantier Pro</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c8102e"><title>Chantier Pro</title>
 <style>
-:root{--red:#c8102e;--ink:#171717;--muted:#707070;--line:#e7e7e7;--bg:#f5f5f5;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
-.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}.mark{width:30px;height:30px;background:var(--red);border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900}
-.top small{color:var(--muted)}main{max-width:1120px;margin:42px auto;padding:0 24px}
-h1{font-size:30px;letter-spacing:-.7px;margin:0 0 7px}p.sub{color:var(--muted);margin:0 0 28px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;text-align:left;min-height:180px;transition:.15s}
-.card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 8px 24px #0000000a}
-.card .symbol{width:42px;height:42px;border-radius:12px;background:#fff0f2;color:var(--red);display:grid;place-items:center;font-size:22px;margin-bottom:18px}
-.card strong{display:block;font-size:17px;margin-bottom:6px}.card span{color:var(--muted);font-size:14px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:24px}
-.hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--red);color:#fff;font-weight:650}.btn.secondary{background:#f0f0f0;color:#222}.btn:disabled{opacity:.4;cursor:not-allowed}
-.progress{height:5px;background:#eee;border-radius:9px;overflow:hidden;margin:12px 0 24px}.progress>i{display:block;height:100%;background:var(--red);width:20%;transition:.2s}
-.step{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
-h2{font-size:23px;margin:4px 0 7px}.hint{color:var(--muted);margin:0 0 20px}
-.field{margin:18px 0}.field label{display:block;font-weight:650;margin-bottom:8px}.field input,.field select{width:100%;max-width:460px;padding:12px;border:1px solid #d8d8d8;border-radius:9px;background:#fff}
-.choices{display:flex;flex-wrap:wrap;gap:9px}.choice{border:1px solid #ddd;background:#fff;border-radius:10px;padding:11px 15px;color:#333}.choice.active{border-color:var(--red);background:#fff3f4;color:var(--red);font-weight:700}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.counter{display:flex;align-items:center;gap:12px}.counter button{width:36px;height:36px;border:1px solid #ddd;border-radius:9px;background:#fff}.counter b{min-width:28px;text-align:center;font-size:18px}
-.floor{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}.floor h3{margin:0 0 12px;font-size:16px}
-.zone{border:1px solid #eee;background:#fafafa;border-radius:12px;padding:16px;margin:12px 0}
-.actions{display:flex;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
-.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.project{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.note{font-size:12px;color:var(--muted);margin-top:24px}
-@media(max-width:720px){main{margin:26px auto}.cards{grid-template-columns:1fr}.top{padding:0 16px}.panel{padding:18px}h1{font-size:26px}}
-</style>
-</head>
-<body>
+:root{--red:#c8102e;--ink:#171717;--muted:#707070;--line:#e7e7e7;--bg:#f5f5f5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}.mark{width:30px;height:30px;background:var(--red);border-radius:9px;display:grid;place-items:center;color:#fff}.top small{color:var(--muted)}main{max-width:1060px;margin:40px auto;padding:0 24px}h1{font-size:30px;margin:0 0 7px}h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:0 0 12px}.sub,.hint{color:var(--muted)}.sub{margin:0 0 28px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;text-align:left;min-height:170px}.card:hover{border-color:var(--red)}.symbol{width:42px;height:42px;border-radius:12px;background:#fff0f2;color:var(--red);display:grid;place-items:center;font-size:22px;margin-bottom:16px}.card strong{display:block;font-size:17px;margin-bottom:6px}.card span{color:var(--muted);font-size:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:24px}.hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--red);color:#fff;font-weight:650}.btn.secondary{background:#eee;color:#222}.section{border-top:1px solid var(--line);padding:26px 0;scroll-margin-top:20px}.section:first-child{border-top:0;padding-top:5px}.section-head{display:flex;align-items:center;gap:12px;margin-bottom:15px}.num{width:30px;height:30px;border-radius:50%;background:#fff0f2;color:var(--red);display:grid;place-items:center;font-weight:800;flex:none}.field{margin:16px 0}.field label{display:block;font-weight:650;margin-bottom:8px}.field input,.field select{width:100%;max-width:460px;padding:12px;border:1px solid #d8d8d8;border-radius:9px;background:#fff}.choices{display:flex;flex-wrap:wrap;gap:9px}.choice{border:1px solid #ddd;background:#fff;border-radius:10px;padding:10px 14px;color:#333}.choice.active{border-color:var(--red);background:#fff3f4;color:var(--red);font-weight:700}.counter{display:flex;align-items:center;gap:12px}.counter button{width:36px;height:36px;border:1px solid #ddd;border-radius:9px;background:#fff}.counter b{min-width:28px;text-align:center;font-size:18px}.range-line{display:flex;align-items:center;gap:15px;max-width:520px}.range-line input{flex:1;accent-color:var(--red)}.range-line strong{min-width:48px;text-align:right;font-size:20px}.zone{border:1px solid var(--line);background:#fafafa;border-radius:12px;padding:18px;margin:13px 0}.zone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.checkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}.checkitem{border:1px solid #ddd;border-radius:9px;padding:10px 12px;background:white;display:flex;gap:9px;align-items:center}.checkitem input{accent-color:var(--red)}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:20px;margin-top:10px}.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.project{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}.muted{color:var(--muted);font-size:13px}.section.revealed{animation:appear .25s ease}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:720px){main{margin:25px auto}.cards{grid-template-columns:1fr}.top{padding:0 16px}.panel{padding:18px}h1{font-size:26px}.bottom{align-items:stretch;flex-direction:column}.bottom .btn{width:100%}}
+</style></head><body>
 <header class="top"><div class="brand"><div class="mark">C</div>Chantier Pro</div><small>Votre espace de suivi chantier</small></header>
-<main>
-<section id="home">
-<h1>Bonjour Kévin</h1><p class="sub">Votre espace de travail, simple et organisé.</p>
-<div class="cards">
-<button class="card" id="newBtn"><div class="symbol">＋</div><strong>Nouveau chantier</strong><span>Créer un projet étape par étape.</span></button>
+<main><section id="home"><h1>Bonjour Kévin</h1><p class="sub">Votre espace de travail, simple et organisé.</p><div class="cards">
+<button class="card" id="newBtn"><div class="symbol">＋</div><strong>Nouveau chantier</strong><span>Créer un projet en faisant défiler les informations.</span></button>
 <button class="card" id="resumeBtn"><div class="symbol">↗</div><strong>Reprendre un projet</strong><span>Continuer un brouillon là où vous l'avez laissé.</span></button>
-<button class="card" id="listBtn"><div class="symbol">▤</div><strong>Mes chantiers</strong><span>Retrouver vos projets enregistrés.</span></button>
-</div>
-<div id="projectList" class="panel hidden"><h2>Mes chantiers</h2><div id="projects" class="projects"></div></div>
-</section>
-<section id="wizard" class="panel hidden">
-<div class="bar"><div><div class="step" id="stepLabel">Étape 1 sur 5</div><h2 id="stepTitle">Informations générales</h2></div><button class="btn secondary" id="exitBtn">Quitter</button></div>
-<div class="progress"><i id="progress"></i></div>
-<div id="stepContent"></div>
-<div class="actions"><button class="btn secondary" id="backBtn">Précédent</button><button class="btn" id="nextBtn">Continuer</button></div>
-</section>
-</main>
+<button class="card" id="listBtn"><div class="symbol">▤</div><strong>Mes chantiers</strong><span>Retrouver vos projets enregistrés.</span></button></div>
+<div id="projectList" class="panel hidden"><h2>Mes chantiers</h2><div id="projects" class="projects"></div></div></section>
+<section id="wizard" class="panel hidden"><div class="bar"><div><h2>Nouveau chantier</h2><div class="muted">Réponds au fur et à mesure : les questions suivantes apparaîtront automatiquement.</div></div><button class="btn secondary" id="exitBtn">Quitter</button></div>
+<div id="formContent"></div>
+<div class="bottom"><span class="muted" id="saveStatus">Brouillon enregistré automatiquement sur cet appareil.</span><button class="btn" id="saveBtn">Créer le chantier</button></div></section></main>
 <script>
-const $=s=>document.querySelector(s), KEY='chantierProProjectsV1', DRAFT='chantierProDraftV1';
-let data={},step=0;
-const titles=['Informations générales','Type de chantier','Composition du projet','Configuration des zones','Récapitulatif'];
+const $=s=>document.querySelector(s),KEY='chantierProProjectsV1',DRAFT='chantierProDraftV2';
+let data={};
 function load(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
-function saveDraft(){localStorage.setItem(DRAFT,JSON.stringify({data,step}))}
 function projects(){return load(KEY)||[]}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){$('#home').classList.toggle('hidden',id!=='home');$('#wizard').classList.toggle('hidden',id!=='wizard')}
-function start(d={},s=0){data={name:'',kind:'Logements',dwellings:0,buildings:1,zonesByBuilding:[1],levelsByZone:[],...d};step=s;show('wizard');render()}
-function count(label,key,min,max){return '<div class="field"><label>'+label+'</label><div class="counter"><button type="button" data-count="'+key+'" data-delta="-1">−</button><b>'+data[key]+'</b><button type="button" data-count="'+key+'" data-delta="1">+</button></div></div>'}
+function persist(){localStorage.setItem(DRAFT,JSON.stringify(data));$('#saveStatus').textContent='Brouillon enregistré automatiquement sur cet appareil.'}
+function setDefaults(d={}){data={name:'',city:'',kind:'Logements',dwellings:0,buildings:1,zonesByBuilding:[1],levelsByZone:{},groundFloor:'Logements',roofByZone:{},equipmentByZone:{},commonAreas:[],columns:{},...d}}
+function start(d){setDefaults(d||{});show('wizard');render();window.scrollTo({top:0,behavior:'smooth'})}
+function counter(label,key,min=0,max=30){return '<div class="field"><label>'+label+'</label><div class="counter"><button type="button" data-count="'+key+'" data-delta="-1">−</button><b>'+data[key]+'</b><button type="button" data-count="'+key+'" data-delta="1">+</button></div></div>'}
+function choiceGroup(key,items,value){return '<div class="choices">'+items.map(v=>'<button type="button" class="choice '+(value===v?'active':'')+'" data-choice="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join('')+'</div>'}
+function checkGroup(group,items,selected){return '<div class="checkgrid">'+items.map(v=>'<label class="checkitem"><input type="checkbox" data-check="'+group+'" value="'+esc(v)+'" '+(selected.includes(v)?'checked':'')+'> '+esc(v)+'</label>').join('')+'</div>'}
 function render(){
-$('#stepLabel').textContent='ÉTAPE '+(step+1)+' SUR 5';$('#stepTitle').textContent=titles[step];$('#progress').style.width=((step+1)*20)+'%';$('#backBtn').disabled=step===0;$('#nextBtn').textContent=step===4?'Enregistrer le chantier':'Continuer';
-let html='';
-if(step===0)html='<p class="hint">Commençons par identifier votre chantier.</p><div class="field"><label>Nom du chantier</label><input id="pname" placeholder="Ex. Résidence étudiante" value="'+esc(data.name)+'"></div><div class="field"><label>Ville (facultatif)</label><input id="city" placeholder="Ville du chantier" value="'+esc(data.city||'')+'"></div>';
-if(step===1)html='<p class="hint">Choisissez la catégorie qui correspond au projet.</p><div class="choices">'+['Logements','Bureaux','Équipement public','Mixte','Autre'].map(x=>'<button class="choice '+(data.kind===x?'active':'')+'" data-kind="'+x+'">'+x+'</button>').join('')+'</div>';
-if(step===2)html='<p class="hint">Définissons la structure générale du projet.</p>'+count('Nombre total de logements','dwellings',0,5000)+count('Nombre de bâtiments','buildings',1,30)+'<p class="hint">La répartition détaillée par bâtiment et par niveau sera configurée ensuite.</p>';
-if(step===3){html='<p class="hint">Chaque bâtiment peut avoir ses propres zones et niveaux.</p>';for(let b=0;b<data.buildings;b++){let z=data.zonesByBuilding[b]||1;html+='<div class="zone"><h3>Bâtiment '+(b+1)+'</h3><div class="field"><label>Ce bâtiment est-il divisé en zones ?</label><div class="choices"><button class="choice '+(z===1?'active':'')+'" data-zone="'+b+'" data-value="1">Non, une seule zone</button><button class="choice '+(z>1?'active':'')+'" data-zone="'+b+'" data-value="2">Oui, plusieurs zones</button></div></div>'+ (z>1?'<div class="field"><label>Nombre de zones</label><div class="counter"><button data-zone-count="'+b+'" data-delta="-1">−</button><b>'+z+'</b><button data-zone-count="'+b+'" data-delta="1">+</button></div></div>':'')+'</div>'}}
-if(step===4){html='<p class="hint">Vérifiez les informations avant de créer le chantier.</p><div class="zone"><b>'+esc(data.name||'Chantier sans nom')+'</b><p>'+esc(data.city||'Ville non renseignée')+'</p><p>Type : '+esc(data.kind)+'</p><p>Logements : '+data.dwellings+'</p><p>Bâtiments : '+data.buildings+'</p>';for(let b=0;b<data.buildings;b++)html+='<p>Bâtiment '+(b+1)+' : '+(data.zonesByBuilding[b]||1)+' zone(s)</p>';html+='</div><p class="hint">Les informations pourront être complétées et modifiées dans le chantier.</p>'}
-$('#stepContent').innerHTML=html;saveDraft();
+let h='<div class="section revealed"><div class="section-head"><span class="num">1</span><div><h2>Informations générales</h2><div class="muted">Pour identifier le projet.</div></div></div><div class="field"><label>Nom du chantier *</label><input id="name" placeholder="Ex. Résidence étudiante" value="'+esc(data.name)+'"></div><div class="field"><label>Ville (facultatif)</label><input id="city" placeholder="Ville du chantier" value="'+esc(data.city)+'"></div></div>';
+if(data.name.trim())h+='<div class="section revealed" id="s2"><div class="section-head"><span class="num">2</span><div><h2>Type de chantier</h2><div class="muted">Choisis la catégorie principale.</div></div></div>'+choiceGroup('kind',['Logements','Bureaux','Équipement public','Mixte','Autre'],data.kind)+'</div>';
+if(data.name.trim()&&data.kind)h+='<div class="section revealed" id="s3"><div class="section-head"><span class="num">3</span><div><h2>Composition du projet</h2><div class="muted">On définit d’abord les volumes généraux.</div></div></div><div class="field"><label>Nombre total de logements</label><div class="range-line"><input type="range" min="0" max="1500" step="1" id="dwellings" value="'+data.dwellings+'"><strong>'+data.dwellings+'</strong></div></div>'+counter('Nombre de bâtiments','buildings',1,30)+'</div>';
+if(data.name.trim()&&data.kind&&data.buildings>=1){h+='<div class="section revealed" id="s4"><div class="section-head"><span class="num">4</span><div><h2>Bâtiments et zones</h2><div class="muted">Chaque bâtiment possède sa propre organisation.</div></div></div>';
+for(let b=0;b<data.buildings;b++){let z=data.zonesByBuilding[b]||1;h+='<div class="zone"><h3>Bâtiment '+(b+1)+'</h3><div class="field"><label>Ce bâtiment est-il divisé en plusieurs zones ?</label>'+choiceGroup('zoneMode'+b,['Une seule zone','Plusieurs zones'],z===1?'Une seule zone':'Plusieurs zones')+'</div>';if(z>1)h+=counter('Nombre de zones pour ce bâtiment','zoneCount'+b,2,12);for(let n=0;n<z;n++){let key=b+'-'+n,levels=data.levelsByZone[key]||1,roof=data.roofByZone[key]||'';h+='<div class="zone"><h3>Zone '+String.fromCharCode(65+n)+'</h3>'+counter('Nombre de niveaux au-dessus du rez-de-chaussée','level'+key,0,20).replace('>'+levels+'</b>','>'+levels+'</b>')+'<div class="field"><label>Configuration de la toiture</label>'+choiceGroup('roof'+key,['Toiture terrasse','Toiture inclinée','Autre / à préciser'],roof)+'</div>';if(roof==='Toiture terrasse')h+='<div class="field"><label>Équipements prévus en toiture</label>'+checkGroup('equip'+key,['PAC','Climatisation','VMC','Autres équipements'],data.equipmentByZone[key]||[])+'</div>';h+='</div>'}h+='</div>'}h+='</div>'}
+if(data.name.trim()&&data.kind&&data.buildings>=1){h+='<div class="section revealed" id="s5"><div class="section-head"><span class="num">5</span><div><h2>Rez-de-chaussée et espaces communs</h2><div class="muted">Décris les usages présents au rez-de-chaussée et dans le bâtiment.</div></div></div><div class="field"><label>Configuration du rez-de-chaussée</label>'+choiceGroup('groundFloor',['Logements','ERP / locaux ouverts au public','Mixte : logements et ERP','Locaux communs uniquement'])+'</div><div class="field"><label>Espaces communs présents dans le projet</label>'+checkGroup('commonAreas',['Accueil / hall','Coworking','Cuisine','Laverie','Salle de sport','Salle d’étude','Circulations','Locaux techniques','Local vélos','Parking / sous-sol','Autres'],data.commonAreas)+'</div></div>';
+h+='<div class="section revealed" id="s6"><div class="section-head"><span class="num">6</span><div><h2>Colonnes et réseaux</h2><div class="muted">On pourra ensuite suivre les quantités et l’avancement par niveau.</div></div></div>'+counter('Nombre total de colonnes / gaines à suivre','columnTotal',0,300)+'<p class="muted">Le détail par réseau et par étage sera ajouté dans la prochaine partie de la configuration.</p></div>'}
+$('#formContent').innerHTML=h;$('#saveBtn').disabled=!data.name.trim();persist()
 }
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('#newBtn').onclick=()=>start();$('#resumeBtn').onclick=()=>{let d=load(DRAFT);if(d)start(d.data,d.step);else alert('Aucun brouillon à reprendre pour le moment.')};
-$('#listBtn').onclick=()=>{let p=projects();$('#projects').innerHTML=p.length?p.map(x=>'<div class="project"><b>'+esc(x.name)+'</b><p>'+esc(x.kind)+' · '+x.buildings+' bâtiment(s)</p></div>').join(''):'<p class="hint">Aucun chantier enregistré pour le moment.</p>';$('#projectList').classList.remove('hidden')};
-$('#exitBtn').onclick=()=>{saveDraft();show('home')};
-$('#stepContent').addEventListener('input',e=>{if(e.target.id==='pname')data.name=e.target.value;if(e.target.id==='city')data.city=e.target.value;saveDraft()});
-$('#stepContent').addEventListener('click',e=>{let t=e.target.closest('button');if(!t)return;if(t.dataset.kind)data.kind=t.dataset.kind;if(t.dataset.count){let k=t.dataset.count;data[k]=Math.max(k==='buildings'?1:0,Math.min(5000,data[k]+Number(t.dataset.delta)));if(k==='buildings'){data.zonesByBuilding.length=data.buildings;for(let i=0;i<data.buildings;i++)data.zonesByBuilding[i]??=1}}if(t.dataset.zone){let b=+t.dataset.zone;data.zonesByBuilding[b]=+t.dataset.value}if(t.dataset.zoneCount){let b=+t.dataset.zoneCount;data.zonesByBuilding[b]=Math.max(2,Math.min(12,data.zonesByBuilding[b]+Number(t.dataset.delta)))}render()});
-$('#backBtn').onclick=()=>{if(step>0){step--;render()}};
-$('#nextBtn').onclick=()=>{if(step===0&&!data.name.trim()){alert('Indiquez le nom du chantier pour continuer.');return}if(step<4){step++;render()}else{let p=projects();p.push({...data,id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem(KEY,JSON.stringify(p));localStorage.removeItem(DRAFT);alert('Chantier enregistré.');show('home')}};
-</script>
-</body>
-</html>
+$('#newBtn').onclick=()=>start();$('#resumeBtn').onclick=()=>{let d=load(DRAFT);if(d)start(d);else alert('Aucun brouillon à reprendre pour le moment.')};
+$('#listBtn').onclick=()=>{let p=projects();$('#projects').innerHTML=p.length?p.map(x=>'<div class="project"><b>'+esc(x.name)+'</b><p>'+esc(x.kind)+' · '+x.buildings+' bâtiment(s)</p><div class="muted">'+(x.dwellings||0)+' logement(s)</div></div>').join(''):'<p class="hint">Aucun chantier enregistré pour le moment.</p>';$('#projectList').classList.remove('hidden')};
+$('#exitBtn').onclick=()=>{persist();show('home');window.scrollTo(0,0)};
+$('#formContent').addEventListener('input',e=>{let t=e.target;if(t.id==='name')data.name=t.value;if(t.id==='city')data.city=t.value;if(t.id==='dwellings')data.dwellings=+t.value;if(t.dataset.check){let a=Array.from(document.querySelectorAll('[data-check="'+t.dataset.check+'"]:checked')).map(x=>x.value);if(t.dataset.check==='commonAreas')data.commonAreas=a;else data.equipmentByZone[t.dataset.check.slice(4)]=a}persist();if(t.id==='name'&&data.name.trim())render();if(t.id==='dwellings')t.nextElementSibling.textContent=t.value});
+$('#formContent').addEventListener('change',e=>{let t=e.target;if(t.id==='name'){data.name=t.value;render()}});
+$('#formContent').addEventListener('click',e=>{let t=e.target.closest('button');if(!t)return;if(t.dataset.choice){let k=t.dataset.choice,v=t.dataset.value;if(k==='kind')data.kind=v;else if(k.startsWith('zoneMode')){let b=+k.replace('zoneMode','');data.zonesByBuilding[b]=v==='Une seule zone'?1:Math.max(2,data.zonesByBuilding[b]||2)}else if(k.startsWith('roof'))data.roofByZone[k.slice(4)]=v;else if(k==='groundFloor')data.groundFloor=v;render();return}
+if(t.dataset.count){let k=t.dataset.count,delta=+t.dataset.delta;if(k==='buildings'){data.buildings=Math.max(1,Math.min(30,data.buildings+delta));data.zonesByBuilding.length=data.buildings;for(let i=0;i<data.buildings;i++)data.zonesByBuilding[i]??=1}else if(k.startsWith('zoneCount')){let b=+k.replace('zoneCount','');data.zonesByBuilding[b]=Math.max(2,Math.min(12,data.zonesByBuilding[b]+delta))}else if(k.startsWith('level')){let key=k.slice(5);data.levelsByZone[key]=Math.max(0,Math.min(20,(data.levelsByZone[key]||1)+delta))}else if(k==='columnTotal')data.columnTotal=Math.max(0,Math.min(300,(data.columnTotal||0)+delta));render()}});
+$('#saveBtn').onclick=()=>{if(!data.name.trim()){alert('Indique le nom du chantier.');return}let p=projects();p.push({...data,id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem(KEY,JSON.stringify(p));localStorage.removeItem(DRAFT);alert('Chantier enregistré.');show('home');window.scrollTo(0,0)};
+</script></body></html>
