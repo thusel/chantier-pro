@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c8102e">
+<title>Chantier Pro</title>
+<style>
+:root{--red:#c8102e;--ink:#171717;--muted:#707070;--line:#e7e7e7;--bg:#f5f5f5;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}.mark{width:30px;height:30px;background:var(--red);border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900}
+.top small{color:var(--muted)}main{max-width:1120px;margin:42px auto;padding:0 24px}
+h1{font-size:30px;letter-spacing:-.7px;margin:0 0 7px}p.sub{color:var(--muted);margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;text-align:left;min-height:180px;transition:.15s}
+.card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 8px 24px #0000000a}
+.card .symbol{width:42px;height:42px;border-radius:12px;background:#fff0f2;color:var(--red);display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+.card strong{display:block;font-size:17px;margin-bottom:6px}.card span{color:var(--muted);font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:24px}
+.hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--red);color:#fff;font-weight:650}.btn.secondary{background:#f0f0f0;color:#222}.btn:disabled{opacity:.4;cursor:not-allowed}
+.progress{height:5px;background:#eee;border-radius:9px;overflow:hidden;margin:12px 0 24px}.progress>i{display:block;height:100%;background:var(--red);width:20%;transition:.2s}
+.step{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+h2{font-size:23px;margin:4px 0 7px}.hint{color:var(--muted);margin:0 0 20px}
+.field{margin:18px 0}.field label{display:block;font-weight:650;margin-bottom:8px}.field input,.field select{width:100%;max-width:460px;padding:12px;border:1px solid #d8d8d8;border-radius:9px;background:#fff}
+.choices{display:flex;flex-wrap:wrap;gap:9px}.choice{border:1px solid #ddd;background:#fff;border-radius:10px;padding:11px 15px;color:#333}.choice.active{border-color:var(--red);background:#fff3f4;color:var(--red);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.counter{display:flex;align-items:center;gap:12px}.counter button{width:36px;height:36px;border:1px solid #ddd;border-radius:9px;background:#fff}.counter b{min-width:28px;text-align:center;font-size:18px}
+.floor{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}.floor h3{margin:0 0 12px;font-size:16px}
+.zone{border:1px solid #eee;background:#fafafa;border-radius:12px;padding:16px;margin:12px 0}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.project{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.note{font-size:12px;color:var(--muted);margin-top:24px}
+@media(max-width:720px){main{margin:26px auto}.cards{grid-template-columns:1fr}.top{padding:0 16px}.panel{padding:18px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><div class="mark">C</div>Chantier Pro</div><small>Votre espace de suivi chantier</small></header>
+<main>
+<section id="home">
+<h1>Bonjour Kévin</h1><p class="sub">Votre espace de travail, simple et organisé.</p>
+<div class="cards">
+<button class="card" id="newBtn"><div class="symbol">＋</div><strong>Nouveau chantier</strong><span>Créer un projet étape par étape.</span></button>
+<button class="card" id="resumeBtn"><div class="symbol">↗</div><strong>Reprendre un projet</strong><span>Continuer un brouillon là où vous l'avez laissé.</span></button>
+<button class="card" id="listBtn"><div class="symbol">▤</div><strong>Mes chantiers</strong><span>Retrouver vos projets enregistrés.</span></button>
+</div>
+<div id="projectList" class="panel hidden"><h2>Mes chantiers</h2><div id="projects" class="projects"></div></div>
+</section>
+<section id="wizard" class="panel hidden">
+<div class="bar"><div><div class="step" id="stepLabel">Étape 1 sur 5</div><h2 id="stepTitle">Informations générales</h2></div><button class="btn secondary" id="exitBtn">Quitter</button></div>
+<div class="progress"><i id="progress"></i></div>
+<div id="stepContent"></div>
+<div class="actions"><button class="btn secondary" id="backBtn">Précédent</button><button class="btn" id="nextBtn">Continuer</button></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), KEY='chantierProProjectsV1', DRAFT='chantierProDraftV1';
+let data={},step=0;
+const titles=['Informations générales','Type de chantier','Composition du projet','Configuration des zones','Récapitulatif'];
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
+function saveDraft(){localStorage.setItem(DRAFT,JSON.stringify({data,step}))}
+function projects(){return load(KEY)||[]}
+function show(id){$('#home').classList.toggle('hidden',id!=='home');$('#wizard').classList.toggle('hidden',id!=='wizard')}
+function start(d={},s=0){data={name:'',kind:'Logements',dwellings:0,buildings:1,zonesByBuilding:[1],levelsByZone:[],...d};step=s;show('wizard');render()}
+function count(label,key,min,max){return '<div class="field"><label>'+label+'</label><div class="counter"><button type="button" data-count="'+key+'" data-delta="-1">−</button><b>'+data[key]+'</b><button type="button" data-count="'+key+'" data-delta="1">+</button></div></div>'}
+function render(){
+$('#stepLabel').textContent='ÉTAPE '+(step+1)+' SUR 5';$('#stepTitle').textContent=titles[step];$('#progress').style.width=((step+1)*20)+'%';$('#backBtn').disabled=step===0;$('#nextBtn').textContent=step===4?'Enregistrer le chantier':'Continuer';
+let html='';
+if(step===0)html='<p class="hint">Commençons par identifier votre chantier.</p><div class="field"><label>Nom du chantier</label><input id="pname" placeholder="Ex. Résidence étudiante" value="'+esc(data.name)+'"></div><div class="field"><label>Ville (facultatif)</label><input id="city" placeholder="Ville du chantier" value="'+esc(data.city||'')+'"></div>';
+if(step===1)html='<p class="hint">Choisissez la catégorie qui correspond au projet.</p><div class="choices">'+['Logements','Bureaux','Équipement public','Mixte','Autre'].map(x=>'<button class="choice '+(data.kind===x?'active':'')+'" data-kind="'+x+'">'+x+'</button>').join('')+'</div>';
+if(step===2)html='<p class="hint">Définissons la structure générale du projet.</p>'+count('Nombre total de logements','dwellings',0,5000)+count('Nombre de bâtiments','buildings',1,30)+'<p class="hint">La répartition détaillée par bâtiment et par niveau sera configurée ensuite.</p>';
+if(step===3){html='<p class="hint">Chaque bâtiment peut avoir ses propres zones et niveaux.</p>';for(let b=0;b<data.buildings;b++){let z=data.zonesByBuilding[b]||1;html+='<div class="zone"><h3>Bâtiment '+(b+1)+'</h3><div class="field"><label>Ce bâtiment est-il divisé en zones ?</label><div class="choices"><button class="choice '+(z===1?'active':'')+'" data-zone="'+b+'" data-value="1">Non, une seule zone</button><button class="choice '+(z>1?'active':'')+'" data-zone="'+b+'" data-value="2">Oui, plusieurs zones</button></div></div>'+ (z>1?'<div class="field"><label>Nombre de zones</label><div class="counter"><button data-zone-count="'+b+'" data-delta="-1">−</button><b>'+z+'</b><button data-zone-count="'+b+'" data-delta="1">+</button></div></div>':'')+'</div>'}}
+if(step===4){html='<p class="hint">Vérifiez les informations avant de créer le chantier.</p><div class="zone"><b>'+esc(data.name||'Chantier sans nom')+'</b><p>'+esc(data.city||'Ville non renseignée')+'</p><p>Type : '+esc(data.kind)+'</p><p>Logements : '+data.dwellings+'</p><p>Bâtiments : '+data.buildings+'</p>';for(let b=0;b<data.buildings;b++)html+='<p>Bâtiment '+(b+1)+' : '+(data.zonesByBuilding[b]||1)+' zone(s)</p>';html+='</div><p class="hint">Les informations pourront être complétées et modifiées dans le chantier.</p>'}
+$('#stepContent').innerHTML=html;saveDraft();
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#newBtn').onclick=()=>start();$('#resumeBtn').onclick=()=>{let d=load(DRAFT);if(d)start(d.data,d.step);else alert('Aucun brouillon à reprendre pour le moment.')};
+$('#listBtn').onclick=()=>{let p=projects();$('#projects').innerHTML=p.length?p.map(x=>'<div class="project"><b>'+esc(x.name)+'</b><p>'+esc(x.kind)+' · '+x.buildings+' bâtiment(s)</p></div>').join(''):'<p class="hint">Aucun chantier enregistré pour le moment.</p>';$('#projectList').classList.remove('hidden')};
+$('#exitBtn').onclick=()=>{saveDraft();show('home')};
+$('#stepContent').addEventListener('input',e=>{if(e.target.id==='pname')data.name=e.target.value;if(e.target.id==='city')data.city=e.target.value;saveDraft()});
+$('#stepContent').addEventListener('click',e=>{let t=e.target.closest('button');if(!t)return;if(t.dataset.kind)data.kind=t.dataset.kind;if(t.dataset.count){let k=t.dataset.count;data[k]=Math.max(k==='buildings'?1:0,Math.min(5000,data[k]+Number(t.dataset.delta)));if(k==='buildings'){data.zonesByBuilding.length=data.buildings;for(let i=0;i<data.buildings;i++)data.zonesByBuilding[i]??=1}}if(t.dataset.zone){let b=+t.dataset.zone;data.zonesByBuilding[b]=+t.dataset.value}if(t.dataset.zoneCount){let b=+t.dataset.zoneCount;data.zonesByBuilding[b]=Math.max(2,Math.min(12,data.zonesByBuilding[b]+Number(t.dataset.delta)))}render()});
+$('#backBtn').onclick=()=>{if(step>0){step--;render()}};
+$('#nextBtn').onclick=()=>{if(step===0&&!data.name.trim()){alert('Indiquez le nom du chantier pour continuer.');return}if(step<4){step++;render()}else{let p=projects();p.push({...data,id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem(KEY,JSON.stringify(p));localStorage.removeItem(DRAFT);alert('Chantier enregistré.');show('home')}};
+</script>
+</body>
+</html>
