@@ -26,7 +26,7 @@
 #modelPage .view-help{position:absolute;left:16px;top:14px;background:#fff;padding:8px 12px;border-radius:9px;font-size:12px;color:#555;box-shadow:0 2px 8px #0001}
 @media(max-width:760px){#modelPage .model-layout{grid-template-columns:1fr}#modelPage .model-side{border-right:0;border-bottom:1px solid #ddd;max-height:240px}#modelPage .model-view{min-height:520px}#modelCanvas{min-height:520px}#modelPage .model-top{align-items:flex-start;flex-direction:column}}
 </style>
-<div class="model-top"><div><h2 style="margin:0">Maquette 3D du chantier</h2><div class="muted" id="modelProjectName">Modèle de base généré à partir de tes informations</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="backToWizard">Retour au récapitulatif</button><button class="btn" id="generate3D">Créer le 3D</button></div></div>
+<div class="model-top"><div><h2 style="margin:0">Maquette 3D du chantier</h2><div class="muted" id="modelProjectName">Modèle de base généré à partir de tes informations</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="backToWizard">Retour au récapitulatif</button><button class="btn secondary" id="toggleInterior">Voir l’intérieur</button><button class="btn" id="generate3D">Recréer le 3D</button></div></div>
 <div class="model-layout"><aside class="model-side"><h3>Récapitulatif du chantier</h3><div id="modelSummary"></div></aside><div class="model-view"><canvas id="modelCanvas"></canvas><div class="view-help">Maintiens le clic pour tourner · Molette pour zoomer</div><div class="model-chat"><div style="font-weight:800;margin-bottom:5px">✦ Assistant IA</div><div class="muted" style="margin-bottom:10px">Décris ce que tu veux ajouter ou modifier sur la maquette. L'assistant sera connecté à la génération 3D dans une prochaine étape.</div><textarea id="aiPrompt" placeholder="Ex. Ajoute une aile au bâtiment B..."></textarea><button class="btn" id="aiSend" style="margin-top:8px;width:100%">Continuer avec l'IA</button><div class="muted" id="aiFeedback" style="margin-top:7px"></div></div></div></div>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
@@ -84,7 +84,7 @@ let grid=new T.GridHelper(120,120,0xb7c0c6,0xd5dade);grid.position.y=-.18;scene.
 const material=(color,roughness=.65,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const facade=material(0x30363c,.55),glass=material(0x263e50,.2,.3),glassLight=material(0x7894a5,.22,.25),frame=material(0x171d22,.45),slab=material(0xc9cdd0,.72),roof=material(0x555d64,.7),red=material(0xc8102e,.55),white=material(0xf4f4f1,.6);
 function box(parent,w,h,d,m,x,y,z){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-let maxX=0,maxZ=0,maxH=0;
+let maxX=0,maxZ=0,maxH=0,exteriorGroups=[],interiorGroups=[];
 const buildingCount=Math.max(1,Math.min(30,+p.buildings||1));
 for(let b=0;b<buildingCount;b++){
  const zones=Math.max(1,Math.min(12,(p.zonesByBuilding||[])[b]||1));
@@ -103,8 +103,18 @@ for(let b=0;b<buildingCount;b++){
  // Trois tranches (ou davantage) accolées, avec léger jeu de hauteurs et de retraits pour une silhouette architecturale.
  for(let z=0;z<zones;z++){
   let x=baseX+z*wingW, h=heights[z], depth=wingD-(z%2===1?1.0:0), zoff=baseZ+(z%2===1?.5:0);
-  let volume=new T.Group();root.add(volume);
+  let volume=new T.Group();root.add(volume);exteriorGroups.push(volume);
   box(volume,wingW,h,depth,facade,x+wingW/2,2.9+h/2,zoff+depth/2);
+  let inside=new T.Group();root.add(inside);interiorGroups.push(inside);
+  const innerWall=material(0xd8d2c8,.9),innerFloor=material(0xb9c0c4,.85),innerAccent=material(0xc8102e,.7);
+  // Plateaux et cloisons schématiques : ils rendent les logements lisibles sans prétendre représenter le plan d'exécution.
+  for(let fl=0;fl<floors;fl++){
+   let floorY=2.9+fl*2.8+.12;
+   box(inside,wingW-.28,.12,depth-.28,innerFloor,x+wingW/2,floorY,zoff+depth/2);
+   for(let part=1;part<=3;part++)box(inside,.10,2.45,depth-1.0,innerWall,x+part*wingW/4, floorY+1.3,zoff+depth/2);
+   box(inside,wingW-1.0,2.35,.10,innerWall,x+wingW/2,floorY+1.25,zoff+depth/2);
+   box(inside,.16,2.25,.16,innerAccent,x+wingW/2,floorY+1.2,zoff+depth/2);
+  }
   // Bandeaux horizontaux et dalles visibles à chaque niveau.
   let floors=Math.max(1,Math.round(h/2.8));
   for(let f=0;f<=floors;f++){let y=2.9+f*2.8;box(volume,wingW+.12,.12,depth+.12,slab,x+wingW/2,y,zoff+depth/2)}
@@ -137,6 +147,12 @@ for(let b=0;b<buildingCount;b++){
  // Bandeau continu de toiture basse au-dessus du socle, pour lier visuellement les tranches.
  box(root,totalW+.25,.18,wingD+.25,slab,baseX+totalW/2,3.0,baseZ+wingD/2);
 }
+window.chantierSetInteriorMode=function(enabled){
+ exteriorGroups.forEach(group=>group.traverse(obj=>{if(!obj.isMesh)return;if(!obj.userData.originalMaterial){obj.userData.originalMaterial=obj.material;obj.material=obj.material.clone()}obj.material.transparent=enabled;obj.material.opacity=enabled?.10:1;obj.material.depthWrite=!enabled;obj.material.needsUpdate=true}));
+ interiorGroups.forEach(group=>group.visible=enabled);
+ const btn=$('#toggleInterior');if(btn){btn.textContent=enabled?'Voir l’extérieur':'Voir l’intérieur';btn.classList.toggle('btn',enabled);btn.classList.toggle('secondary',!enabled)}
+ renderer.render(scene,camera)
+};window.chantierSetInteriorMode(false);
 let target=new T.Vector3(maxX/2,Math.max(4,maxH*.48),maxZ/2),radius=Math.max(34,maxX*1.35),azimuth=.82,polar=1.08;
 function place(){camera.position.set(target.x+radius*Math.sin(polar)*Math.sin(azimuth),target.y+radius*Math.cos(polar),target.z+radius*Math.sin(polar)*Math.cos(azimuth));camera.lookAt(target)}
 place();let dragging=false,lastX=0,lastY=0;
@@ -148,7 +164,8 @@ function resize(){let r=canvas.getBoundingClientRect();renderer.setSize(r.width,
 if(window.chantierResizeHandler)window.removeEventListener('resize',window.chantierResizeHandler);window.chantierResizeHandler=resize;window.addEventListener('resize',resize);resize()
 }
 $('#backToWizard').onclick=()=>{let p=load('chantierProActive3D');if(p){setDefaults(p);$('#modelPage').classList.add('hidden');show('wizard');render()}};
-$('#generate3D').onclick=()=>{let p=load('chantierProActive3D');if(p)buildBasic3D(p)};
+$('#generate3D').onclick=()=>{let p=load('chantierProActive3D');if(p){buildBasic3D(p);$('#toggleInterior').textContent='Voir l’intérieur'}};
+$('#toggleInterior').onclick=()=>{if(window.chantierSetInteriorMode)window.chantierSetInteriorMode($('#toggleInterior').textContent==='Voir l’intérieur')};
 $('#aiSend').onclick=()=>{let v=$('#aiPrompt').value.trim();$('#aiFeedback').textContent=v?'Ta demande est prête. La connexion à l’IA qui modifiera directement la maquette sera ajoutée dans une prochaine étape.':'Écris ce que tu souhaites modifier sur la maquette.'};
 // Restauration automatique du brouillon après actualisation ou réouverture.
 window.addEventListener('DOMContentLoaded',()=>{let d=load(DRAFT);if(d&&d.data)d=d.data;if(d&&d.name!==undefined&&d.name!=='')start(d)});
