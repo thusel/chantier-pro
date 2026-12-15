@@ -72,95 +72,71 @@ $('#saveBtn').onclick=()=>{if(!data.name.trim()){alert('Indique le nom du chanti
 function openModel(project){$('#home').classList.add('hidden');$('#wizard').classList.add('hidden');$('#modelPage').classList.remove('hidden');$('#modelProjectName').textContent=project.name+' · '+(project.city||'Ville non renseignée');renderModelSummary(project);buildBasic3D(project);window.scrollTo(0,0)}
 function renderModelSummary(p){let rows=[['Type',p.kind],['Lots',(p.lots||[]).join(', ')||'Non renseignés'],['Logements annoncés',p.dwellings||0],['Bâtiments',p.buildings||1],['Zones',(p.zonesByBuilding||[]).map((z,i)=>'Bât. '+(i+1)+' : '+z+' zone(s)').join(' · ')],['Niveaux',Object.entries(p.levelsByZone||{}).map(([k,v])=>'Bât. '+(Number(k.split('-')[0])+1)+' zone '+String.fromCharCode(65+Number(k.split('-')[1]))+' : RDC + '+v).join(' · ')],['Toitures',Object.values(p.roofByZone||{}).join(', ')||'À définir'],['Équipements toiture',Object.values(p.equipmentByZone||{}).flat().join(', ')||'Aucun renseigné'],['Espaces communs',(p.commonAreas||[]).join(', ')||'Aucun renseigné'],['Colonnes / gaines',p.columnTotal||0]];$('#modelSummary').innerHTML=rows.map(([k,v])=>'<div class="summary-item"><b>'+esc(k)+'</b>'+esc(v)+'</div>').join('')}
 function buildBasic3D(p){
-let canvas=$('#modelCanvas');if(!canvas||!window.THREE){$('#aiFeedback').textContent='Le moteur 3D ne s’est pas chargé. Vérifie ta connexion internet puis réessaie.';return}
-if(window.chantierRenderer){window.chantierRenderer.dispose();window.chantierRenderer=null}
-let T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0xe9edf2);
-let camera=new T.PerspectiveCamera(38,1,.1,1200);
-let renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;window.chantierRenderer=renderer;
-scene.add(new T.HemisphereLight(0xffffff,0x77838c,2));
-let sun=new T.DirectionalLight(0xffffff,2.5);sun.position.set(20,30,18);sun.castShadow=true;scene.add(sun);
-let ground=new T.Mesh(new T.PlaneGeometry(240,240),new T.MeshStandardMaterial({color:0xe0e5e9,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.2;ground.receiveShadow=true;scene.add(ground);
-let grid=new T.GridHelper(120,120,0xb7c0c6,0xd5dade);grid.position.y=-.18;scene.add(grid);
-const material=(color,roughness=.65,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
-const facade=material(0x30363c,.55),glass=material(0x263e50,.2,.3),glassLight=material(0x7894a5,.22,.25),frame=material(0x171d22,.45),slab=material(0xc9cdd0,.72),roof=material(0x555d64,.7),red=material(0xc8102e,.55),white=material(0xf4f4f1,.6);
-function box(parent,w,h,d,m,x,y,z){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-let maxX=0,maxZ=0,maxH=0,exteriorGroups=[],interiorGroups=[];
+const canvas=$('#modelCanvas');if(!canvas||!window.THREE)return;
+if(window.chantierRenderer)window.chantierRenderer.dispose();
+const T=THREE,scene=new T.Scene();scene.background=new T.Color(0xe9edf2);
+const camera=new T.PerspectiveCamera(38,1,.1,1800),renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));window.chantierRenderer=renderer;
+scene.add(new T.HemisphereLight(0xffffff,0x77838c,2));const sun=new T.DirectionalLight(0xffffff,2.4);sun.position.set(25,35,20);scene.add(sun);
+const ground=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshStandardMaterial({color:0xe0e5e9}));ground.rotation.x=-Math.PI/2;ground.position.y=-.2;scene.add(ground);
+const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.7});
+const facade=mat(0x30363c),glass=mat(0x263e50),glassLight=mat(0x7894a5),frame=mat(0x171d22),slab=mat(0xc9cdd0),roof=mat(0x555d64),white=mat(0xf4f4f1),floorMat=mat(0xc5cbd0),wallMat=mat(0xd8d2c8),corridorMat=mat(0xadb7bd);
+function box(parent,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+let maxX=0,maxZ=0,maxH=0,exteriorGroups=[],interiorGroups=[],allUnits=0;
 const buildingCount=Math.max(1,Math.min(30,+p.buildings||1));
 for(let b=0;b<buildingCount;b++){
- const zones=Math.max(1,Math.min(12,(p.zonesByBuilding||[])[b]||1));
- const root=new T.Group();scene.add(root);
- const baseX=(b%2)*30,baseZ=Math.floor(b/2)*28;
- const wingW=9.2,wingD=10.2,gap=0;
- let heights=[];
- for(let z=0;z<zones;z++){let k=b+'-'+z,raw=(p.levelsByZone||{})[k]??p['level'+k]??1,lv=Math.max(0,Math.min(20,Number(raw)||0));heights.push((lv+1)*2.8)}
- const totalW=zones*wingW;
- // Socle commun : les tranches appartiennent à un seul bâtiment continu.
- box(root,totalW+.35,2.9,wingD+1.4,white,baseX+totalW/2,1.45,baseZ+wingD/2);
- box(root,totalW+.5,.18,wingD+1.55,slab,baseX+totalW/2,2.95,baseZ+wingD/2);
- // Façade vitrée du socle et entrée principale.
- for(let col=0;col<zones*4;col++){let x=baseX+.55+col*(totalW-1.1)/Math.max(1,zones*4-1);box(root,.72,1.85,.08,glassLight,x,1.65,baseZ+wingD+.73);box(root,.055,1.95,.11,frame,x-.38,1.65,baseZ+wingD+.77)}
- box(root,1.65,2.25,.13,glassLight,baseX+totalW/2,1.3,baseZ+wingD+.82);
- // Trois tranches (ou davantage) accolées, avec léger jeu de hauteurs et de retraits pour une silhouette architecturale.
- for(let z=0;z<zones;z++){
-  let x=baseX+z*wingW, h=heights[z], depth=wingD-(z%2===1?1.0:0), zoff=baseZ+(z%2===1?.5:0);
-  let volume=new T.Group();root.add(volume);exteriorGroups.push(volume);
-  box(volume,wingW,h,depth,facade,x+wingW/2,2.9+h/2,zoff+depth/2);
-  let floors=Math.max(1,Math.round(h/2.8)); // RDC + niveaux supérieurs définis dans le formulaire.
-  let inside=new T.Group();root.add(inside);interiorGroups.push(inside);
-  const innerWall=material(0xd8d2c8,.9),innerFloor=material(0xb9c0c4,.85),innerAccent=material(0xc8102e,.7);
-  // Plateaux et cloisons schématiques : ils rendent les logements lisibles sans prétendre représenter le plan d'exécution.
-  for(let fl=0;fl<floors;fl++){
-   let floorY=2.9+fl*2.8+.12;
-   box(inside,wingW-.28,.12,depth-.28,innerFloor,x+wingW/2,floorY,zoff+depth/2);
-   for(let part=1;part<=3;part++)box(inside,.10,2.45,depth-1.0,innerWall,x+part*wingW/4, floorY+1.3,zoff+depth/2);
-   box(inside,wingW-1.0,2.35,.10,innerWall,x+wingW/2,floorY+1.25,zoff+depth/2);
-   box(inside,.16,2.25,.16,innerAccent,x+wingW/2,floorY+1.2,zoff+depth/2);
-  }
-  // Bandeaux horizontaux et dalles visibles à chaque niveau.
-  for(let f=0;f<=floors;f++){let y=2.9+f*2.8;box(volume,wingW+.12,.12,depth+.12,slab,x+wingW/2,y,zoff+depth/2)}
-  // Trame de fenêtres répétitives, vitrage sombre et montants fins.
-  for(let f=0;f<floors;f++){
-   let y=2.9+f*2.8+1.48;
-   for(let col=0;col<4;col++){
-    let wx=x+.95+col*2.42;
-    box(volume,1.72,1.55,.075,frame,wx,y,zoff+depth+.055);
-    box(volume,1.58,1.41,.045,(col+f)%3===0?glassLight:glass,wx,y,zoff+depth+.105);
-    box(volume,.045,1.48,.06,slab,wx,y,zoff+depth+.14);
-    box(volume,1.66,.045,.06,slab,wx,y,zoff+depth+.14);
-    box(volume,.045,1.41,.06,slab,wx,y,zoff+depth+.14);
-   }
-   for(let col=0;col<3;col++){
-    let wz=zoff+1.55+col*3.1;
-    box(volume,.075,1.55,2.05,frame,x+wingW+.05,y,wz);
-    box(volume,.045,1.41,1.9,glass,x+wingW+.1,y,wz);
-   }
-  }
-  // Acrotère, toiture technique et petits volumes de locaux techniques.
-  box(volume,wingW+.25,.22,depth+.25,roof,x+wingW/2,2.9+h+.12,zoff+depth/2);
-  box(volume,wingW+.12,.42,.18,facade,x+wingW/2,2.9+h+.42,zoff+depth+.03);
-  box(volume,1.9,.85,1.5,roof,x+wingW*.72,2.9+h+.62,zoff+depth*.45);
-  box(volume,1.2,.55,1.0,slab,x+wingW*.27,2.9+h+.48,zoff+depth*.52);
-  // Joint vertical discret entre tranches, sans séparer les volumes.
-  if(z>0)box(volume,.12,h,.16,red,x,2.9+h/2,zoff+depth+.06);
-  maxX=Math.max(maxX,x+wingW);maxZ=Math.max(maxZ,zoff+depth);maxH=Math.max(maxH,2.9+h);
+ const zones=Math.max(1,Math.min(12,(p.zonesByBuilding||[])[b]||1)),baseX=b*110,baseZ=0;
+ const info=[];let explicit=0,slots=0;
+ for(let z=0;z<zones;z++){const key=b+'-'+z,lv=Math.max(0,Math.min(20,Number((p.levelsByZone||{})[key]??p['level'+key]??1)||0)),floors=lv+1,counts=[];
+  for(let fl=0;fl<floors;fl++){const row=((((p.apartmentsByFloor||{})[key]||{})[String(fl)])||{}),n=['T1','T2','T3','T4','T5'].reduce((s,t)=>s+(Number(row[t])||0),0);counts.push(n);explicit+=n;slots++}
+  info.push({floors,counts});
  }
- // Bandeau continu de toiture basse au-dessus du socle, pour lier visuellement les tranches.
- box(root,totalW+.25,.18,wingD+.25,slab,baseX+totalW/2,3.0,baseZ+wingD/2);
+ const target=Number(p.dwellings)||0,missing=Math.max(0,target-explicit);let index=0;
+ info.forEach(zone=>{zone.counts=zone.counts.map(n=>{const extra=Math.floor(missing/Math.max(1,slots))+(index<missing%Math.max(1,slots)?1:0);index++;return n+extra})});
+ const widths=info.map(z=>Math.max(8,Math.ceil(Math.max(1,...z.counts)/2)*3.25+1.5)),totalW=widths.reduce((s,n)=>s+n,0),depth=13.8,corridor=2.1,pitch=3.15,unitDepth=5.45;
+ let zx=baseX;
+ for(let z=0;z<zones;z++){
+  const zone=info[z],w=widths[z],h=zone.floors*2.8,ext=new T.Group(),inside=new T.Group();scene.add(ext);scene.add(inside);exteriorGroups.push(ext);interiorGroups.push(inside);
+  box(ext,w,h,depth,facade,zx+w/2,2.9+h/2,depth/2);
+  for(let fl=0;fl<zone.floors;fl++){
+   const y=2.9+fl*2.8,qty=zone.counts[fl],left=Math.ceil(qty/2),right=Math.floor(qty/2);
+   box(inside,w-.18,.13,depth-.2,floorMat,zx+w/2,y+.08,depth/2);
+   box(inside,w-.2,.045,corridor,corridorMat,zx+w/2,y+.17,depth/2);
+   for(const side of [{n:left,z:unitDepth/2+.15,front:0},{n:right,z:depth-unitDepth/2-.15,front:depth}]){
+    for(let n=0;n<side.n;n++){
+     const x=zx+.7+n*pitch+pitch/2,uz=side.z,yg=y+.17;
+     box(inside,pitch-.1,.1,unitDepth-.15,floorMat,x,yg,uz);
+     box(inside,.09,2.45,unitDepth-.15,wallMat,x-pitch/2+.05,yg+1.25,uz);
+     box(inside,.09,2.45,unitDepth-.15,wallMat,x+pitch/2-.05,yg+1.25,uz);
+     box(inside,pitch-.1,2.45,.09,wallMat,x,yg+1.25,uz+(side.front===0?unitDepth/2:-unitDepth/2));
+     box(ext,1.65,1.42,.07,frame,x,y+1.48,side.front===0?.04:depth-.04);
+     box(ext,1.52,1.29,.04,glassLight,x,y+1.48,side.front===0?.09:depth-.09);
+     allUnits++;
+    }
+   }
+  }
+  for(let fl=0;fl<=zone.floors;fl++)box(ext,w+.12,.13,depth+.12,slab,zx+w/2,2.9+fl*2.8,depth/2);
+  box(ext,w+.25,.22,depth+.25,roof,zx+w/2,2.9+h+.12,depth/2);
+  maxX=Math.max(maxX,zx+w);maxZ=Math.max(maxZ,depth);maxH=Math.max(maxH,2.9+h);zx+=w;
+ }
+ box(scene,totalW+.55,2.9,depth+.65,white,baseX+totalW/2,1.45,depth/2);
+ for(let n=0;n<Math.ceil(totalW/1.5);n++){const x=baseX+.8+n*1.5;box(scene,.9,1.9,.08,glassLight,x,1.55,depth+.34)}
+ box(scene,1.6,2.25,.12,glass,baseX+totalW/2,1.25,depth+.42);
+ maxX=Math.max(maxX,baseX+totalW);
 }
 window.chantierSetInteriorMode=function(enabled){
- exteriorGroups.forEach(group=>group.traverse(obj=>{if(!obj.isMesh)return;if(!obj.userData.originalMaterial){obj.userData.originalMaterial=obj.material;obj.material=obj.material.clone()}obj.material.transparent=enabled;obj.material.opacity=enabled ? .10 : 1;obj.material.depthWrite=!enabled;obj.material.needsUpdate=true}));
- interiorGroups.forEach(group=>group.visible=enabled);
- const btn=$('#toggleInterior');if(btn){btn.textContent=enabled?'Voir l’extérieur':'Voir l’intérieur';btn.classList.toggle('btn',enabled);btn.classList.toggle('secondary',!enabled)}
+ exteriorGroups.forEach(g=>g.traverse(o=>{if(o.isMesh){if(!o.userData.fadeMat){o.userData.fadeMat=o.material.clone();o.material=o.userData.fadeMat}o.material.transparent=enabled;o.material.opacity=enabled?.10:1;o.material.depthWrite=!enabled}}));
+ interiorGroups.forEach(g=>g.visible=enabled);
+ const btn=$('#toggleInterior');if(btn)btn.textContent=enabled?'Voir l’extérieur':'Voir l’intérieur';
  renderer.render(scene,camera)
 };window.chantierSetInteriorMode(false);
-let target=new T.Vector3(maxX/2,Math.max(4,maxH*.48),maxZ/2),radius=Math.max(34,maxX*1.35),azimuth=.82,polar=1.08;
+$('#modelProjectName').textContent=(p.name||'Chantier')+' · '+allUnits+' logements modélisés';
+let target=new T.Vector3(maxX/2,Math.max(4,maxH*.48),maxZ/2),radius=Math.max(34,maxX*1.1),azimuth=.82,polar=1.08;
 function place(){camera.position.set(target.x+radius*Math.sin(polar)*Math.sin(azimuth),target.y+radius*Math.cos(polar),target.z+radius*Math.sin(polar)*Math.cos(azimuth));camera.lookAt(target)}
-place();let dragging=false,lastX=0,lastY=0;
-canvas.onpointerdown=e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)};
-canvas.onpointerup=()=>dragging=false;canvas.onpointercancel=()=>dragging=false;
-canvas.onpointermove=e=>{if(!dragging)return;azimuth-=(e.clientX-lastX)*.008;polar=Math.max(.15,Math.min(1.48,polar+(e.clientY-lastY)*.008));lastX=e.clientX;lastY=e.clientY;place();renderer.render(scene,camera)};
-canvas.onwheel=e=>{e.preventDefault();radius=Math.max(12,Math.min(180,radius+e.deltaY*.045));place();renderer.render(scene,camera)};
-function resize(){let r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();renderer.render(scene,camera)}
+place();let drag=false,lx=0,ly=0;canvas.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)};canvas.onpointerup=()=>drag=false;canvas.onpointercancel=()=>drag=false;
+canvas.onpointermove=e=>{if(!drag)return;azimuth-=(e.clientX-lx)*.008;polar=Math.max(.15,Math.min(1.48,polar+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;place();renderer.render(scene,camera)};
+canvas.onwheel=e=>{e.preventDefault();radius=Math.max(12,Math.min(240,radius+e.deltaY*.045));place();renderer.render(scene,camera)};
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();renderer.render(scene,camera)}
 if(window.chantierResizeHandler)window.removeEventListener('resize',window.chantierResizeHandler);window.chantierResizeHandler=resize;window.addEventListener('resize',resize);resize()
 }
 $('#backToWizard').onclick=()=>{let p=load('chantierProActive3D');if(p){setDefaults(p);$('#modelPage').classList.add('hidden');show('wizard');render()}};
